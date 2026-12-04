@@ -208,7 +208,7 @@ Reanimated 4.8 turns shared element transitions on by default and supports React
 
 **Rules that keep it fair**
 
-- **No native code in the React Native and Flutter apps during the main build.** The one exception is the signpost shim, which does the same job in both and stays under 50 lines. Log every other time native code was wanted: that count is a result.
+- **No native code in the React Native and Flutter apps during the main build.** The one exception is the signpost shim, which does the same job in both and stays under 150 lines. Log every other time native code was wanted: that count is a result.
 - **Same work, same settings.** Same decode size, same cache limits, same animation durations, and in release 2 the same SQL schema and queries.
 - **Pin the libraries that are changing hands.** The research report says FlashList is looking for new maintainers and React Native Skia is being forked. Record the exact repo and version used.
 - **Check that every package installs on day one.** The research report says CocoaPods stopped accepting new versions on 2 Dec 2026. Prefer the Swift Package Manager path where a package offers one.

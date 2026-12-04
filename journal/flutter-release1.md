@@ -78,6 +78,6 @@ Build errors hit: 4 (2 analyzer, 2 toolchain refusals for simulator release/prof
 
 - `flutter analyze`: no errors (3 info-level lints about braces after `dart format`).
 - `flutter test`: 2 tests pass (sort checksum; semantics identifiers).
-- `build.sh sim` from `/tmp`: succeeds, last line `APP_PATH=/Users/saiful/Documents/Works/lens-benchmark/apps/flutter/build/ios/iphonesimulator/Runner.app`.
+- `build.sh sim` from `/tmp`: succeeds, last line `APP_PATH=<repo>/apps/flutter/build/ios/iphonesimulator/Runner.app`.
 - Installed and launched with `xcrun simctl launch … dev.lens.flutter -bench 1` (also `-overlay 1`, `-stall 1`, `-baseURL http://localhost:9`).
 - Sort checksum printed by both buttons: `1310 / 2146139053 / 4294962121`.
