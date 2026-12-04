@@ -1,0 +1,6 @@
+#include "Generated.xcconfig"
+
+// Lens: defaults, overridden by Lens.xcconfig (written by build.sh from the environment).
+LENS_BUNDLE_PREFIX = dev.lens
+LENS_TEAM_ID =
+#include? "Lens.xcconfig"
