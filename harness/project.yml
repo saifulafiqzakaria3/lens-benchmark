@@ -1,0 +1,65 @@
+# XcodeGen spec for the Lens measurement harness.
+# Generate with: cd harness && xcodegen   (the .xcodeproj is git-ignored)
+# Signing team comes from LENS_TEAM_ID in the environment (empty is fine for the Simulator).
+name: LensHarness
+
+options:
+  bundleIdPrefix: dev.lens.harness
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: ${LENS_TEAM_ID}
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  LensHarnessHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: Host
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lens.harness.host
+        PRODUCT_NAME: LensHarnessHost
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+
+  LensHarnessUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: LensHarnessHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lens.harness.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: LensHarnessHost
+        # The harness is the measuring tool, not the thing measured; keep it optimised
+        # so its own CPU cost on the phone stays low.
+        SWIFT_OPTIMIZATION_LEVEL: -O
+        SWIFT_COMPILATION_MODE: wholemodule
+
+schemes:
+  LensHarness:
+    build:
+      targets:
+        LensHarnessHost: all
+        LensHarnessUITests: [test]
+    test:
+      config: Release
+      debugEnabled: false
+      gatherCoverageData: false
+      targets:
+        - name: LensHarnessUITests
