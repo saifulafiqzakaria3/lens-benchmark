@@ -110,7 +110,7 @@ The full protocol (runs per scenario, cool-down, rotation, what counts as a resu
 - **Hero:** React Native uses an overlay animation because Reanimated shared element transitions did not animate under FlashList + native tabs.
 - **Scroll script and hitch metric** still need tuning and a stall-test check on the phone.
 
-Details per stack are in [`journal/`](journal/).
+Details per stack are in [`journal/`](journal/). The full build log, troubleshooting table, limitations and how to get accurate results: [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md).
 
 ## Quick start (Simulator)
 

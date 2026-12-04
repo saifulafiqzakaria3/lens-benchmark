@@ -8,7 +8,7 @@ Dec 4, 2026 · @Master
 
 Lens is one photo-feed app built three times (SwiftUI, React Native, Flutter) and measured the same way on real iPhones. The output is a public, reproducible scorecard that says which stack fits which kind of app.
 
-**Status on 4 Dec 2026:** planning only. No code, repo or device runs exist yet. This doc replaces plan v1 and is the single source of truth.
+**Status on 4 Dec 2026:** release 1 is built for all three stacks and pushed (public) to [github.com/saifulafiqzakaria3/lens-benchmark](https://github.com/saifulafiqzakaria3/lens-benchmark), branch main. No device runs or measurements exist yet. Every build step, problem and fix is in the Build log tab ([docs/BUILD-LOG.md](docs/BUILD-LOG.md)). This doc replaces plan v1 and is the single source of truth.
 
 **If you are a person or an AI tool picking this up:**
 
