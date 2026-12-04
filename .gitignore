@@ -1,0 +1,38 @@
+# Personal config: team ID, device UDID, API keys
+local.env
+
+# Results and traces (published later, deliberately)
+results/
+*.trace
+
+# Server fixtures: images are never committed (Pexels licence)
+server/fixtures/images/
+server/node_modules/
+
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+apps/swiftui/*.xcodeproj
+harness/*.xcodeproj
+
+# React Native / Expo
+node_modules/
+apps/react-native/ios/
+apps/react-native/android/
+apps/react-native/.expo/
+
+# Flutter
+.dart_tool/
+apps/flutter/build/
+apps/flutter/ios/Pods/
+apps/flutter/ios/Flutter/ephemeral/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Python
+__pycache__/
+
+# macOS
+.DS_Store
