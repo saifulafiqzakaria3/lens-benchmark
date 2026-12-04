@@ -1,0 +1,86 @@
+name: Lens
+options:
+  bundleIdPrefix: dev.lens
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+packages:
+  Nuke:
+    url: https://github.com/kean/Nuke
+    exactVersion: 14.0.0
+targets:
+  Lens:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lens
+      - path: ../../assets/lab/lab-12mp.jpg
+        buildPhase: resources
+        group: Resources
+    dependencies:
+      - package: Nuke
+        product: Nuke
+      - package: Nuke
+        product: NukeUI
+    info:
+      path: Lens/Info.plist
+      properties:
+        CFBundleDisplayName: Lens SwiftUI
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Lens loads photos from the benchmark server on your local network.
+    settings:
+      base:
+        PRODUCT_NAME: Lens
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lens.swiftui
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+  LensUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LensUITests
+    dependencies:
+      - target: Lens
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lens.swiftui.uitests
+schemes:
+  LensUITests:
+    build:
+      targets:
+        LensUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - LensUITests
+  Lens:
+    build:
+      targets:
+        Lens: all
+    run:
+      config: Debug
+    archive:
+      config: Release
