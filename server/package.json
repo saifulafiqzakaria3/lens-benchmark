@@ -1,0 +1,20 @@
+{
+  "name": "lens-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local mock server for the Lens benchmark",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "fixtures:synthetic": "node scripts/synthetic.js",
+    "fixtures:pexels": "node scripts/pexels.js"
+  },
+  "dependencies": {
+    "sharp": "0.35.6",
+    "ws": "8.23.1"
+  }
+}
