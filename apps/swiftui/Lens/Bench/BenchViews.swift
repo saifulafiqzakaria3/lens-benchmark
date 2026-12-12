@@ -9,6 +9,21 @@ struct BenchStatusView: View {
     @State private var mem = Bench.memoryFootprintMB()
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            status
+            // `bench_feed_ready`: appears in the frame after the first feed image is drawn.
+            // The harness's feed_ready clock stops when it sees this element (same in all stacks).
+            if store.feedReady {
+                Text("feed_ready")
+                    .font(.system(size: 10).monospaced())
+                    .foregroundStyle(Color.lensTextPrimary)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("bench_feed_ready")
+            }
+        }
+    }
+
+    private var status: some View {
         Text("mode=\(LaunchConfig.mode);thermal=\(thermal);last=\(store.lastSeenIndex);mem=\(mem)")
             .font(.system(size: 10).monospaced())
             .foregroundStyle(Color.lensTextPrimary)

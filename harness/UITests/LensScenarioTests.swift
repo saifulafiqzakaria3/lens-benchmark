@@ -40,29 +40,24 @@ final class LensScenarioTests: LensTestCase {
     // MARK: Feed ready
 
     /// Cold start to content. `feed_ready` is a signpost *event*; `XCTOSSignpostMetric` only
-    /// measures intervals, so XCTest cannot time it. Fallback: wall clock (`XCTClockMetric`) from
-    /// `launch()` until feed card 0 shows an image in the accessibility tree (or, if the stack does not
-    /// expose the image, until card 0 exists). The exact event time is in the xctrace recording
-    /// (`--trace`), not in this number.
+    /// measures intervals, so XCTest cannot time it. Instead: wall clock (`XCTClockMetric`) from
+    /// `launch()` until the `bench_feed_ready` marker exists. Every stack shows that marker in the
+    /// frame after it emits `feed_ready` (first feed image drawn), so the definition is the same in
+    /// all three. The end time is when XCUITest's poll sees the marker, a little after the app drew it;
+    /// the exact event time is in the xctrace recording (`--trace`).
     func testFeedReady() throws {
         let app = launchAndCheck(test: "feed_ready")
         waitForFeed(app)  // first launch also warms the disk cache
-        var signal = "image"
         measure(metrics: [XCTClockMetric()], options: measureOptions(manual: true)) {
             app.terminate()
             Thread.sleep(forTimeInterval: 2)
             startMeasuring()
             app.launch()
-            // Polling here is the fallback's cost: the end time is when XCUITest sees the image,
-            // a little after the app drew it.
-            let card = element(app, LensID.feedCard(0))
-            let image = card.descendants(matching: .image).firstMatch
-            let cardSeen = card.waitForExistence(timeout: Self.elementTimeout)
-            if cardSeen && !image.waitForExistence(timeout: 3) { signal = "card" }
+            let seen = element(app, LensID.benchFeedReady).waitForExistence(timeout: Self.elementTimeout)
             stopMeasuring()
-            if !cardSeen { XCTFail("feed_card_0 did not appear within \(Int(Self.elementTimeout)) s") }
+            if !seen { XCTFail("bench_feed_ready did not appear within \(Int(Self.elementTimeout)) s: was the app rebuilt after the marker was added?") }
         }
-        note("feed_ready_signal", signal)
+        note("feed_ready_signal", "marker")
         finish(app, includeLastRow: false)
     }
 

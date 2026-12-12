@@ -110,6 +110,8 @@ final class FeedStore {
     @ObservationIgnored private var nextPage = 1
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var didEmitFeedReady = false
+    /// True once `feed_ready` has fired; shows the `bench_feed_ready` marker the harness waits for.
+    private(set) var feedReady = false
 
     func loadFirstPageIfNeeded() async {
         guard photos.isEmpty, !isLoading else { return }
@@ -169,5 +171,6 @@ final class FeedStore {
         guard !didEmitFeedReady else { return }
         didEmitFeedReady = true
         Bench.event("feed_ready")
+        feedReady = true
     }
 }

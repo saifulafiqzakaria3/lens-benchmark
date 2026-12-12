@@ -57,6 +57,7 @@ Three sections in one scrolling screen: **Filter**, **Sort**, **Live chart**. Ea
   ```
 
 - The timed interval runs from the button tap to the first frame that shows the output. Show `Filter: 123 ms`.
+- The interval includes waiting for the GPU to finish and the full-size output being readable from CPU memory (a readback), in every stack: `CIContext.createCGImage` in SwiftUI, `makeNonTextureImage` in React Native, `Image.toByteData` in Flutter. It ends at the first vsync after the frame showing the output is committed (SwiftUI: `CADisplayLink` tick; React Native: `requestAnimationFrame` after the commit; Flutter: the frame callback after that frame's post-frame callback). Changed 12 Dec 2026: Flutter previously stopped at the UI-frame end, before the GPU finished.
 - Do not filter a downscaled copy and do not let the filter run only at display size. The full-resolution output must exist.
 
 ### Sort
@@ -103,8 +104,11 @@ Three sections in one scrolling screen: **Filter**, **Sort**, **Live chart**. Ea
 | Start chart button | `lab_chart_start` |
 | Chart result text | `lab_chart_result` |
 | Bench status (only with `-bench 1`) | `bench_status` |
+| Feed-ready marker (only with `-bench 1`) | `bench_feed_ready` |
 
 `bench_status` is a small text element pinned to the top-left safe-area corner, above all content, whose text is `mode=release;thermal=0;last=212;mem=143` where `mode` is `release`/`debug`, `thermal` is `ProcessInfo.thermalState.rawValue` (0–3), `last` is the highest feed card index that has been on screen, and `mem` is the physical memory footprint in MB (integer). It updates at least once a second and must stay in the accessibility tree.
+
+`bench_feed_ready` is a second small text (`feed_ready`) directly below `bench_status`. It does not exist until the app emits the `feed_ready` signpost; the app then shows it in the next frame. The harness stops the `feed_ready` clock when this element appears, so the end point is the same in every stack. Added 12 Dec 2026: before, the harness looked for an image inside card 0, which React Native and Flutter do not expose.
 
 ## Benchmark signposts
 
@@ -117,7 +121,7 @@ All signposts use `OSSignposter(subsystem: "dev.lens.bench", category: "scenario
 | `hero` | animation interval | Card tapped, or dismiss starts | Transition finished |
 | `lab_filter` | interval | Run filter tapped | Output first drawn |
 | `lab_sort_ui` | interval | Sort call starts | Result back on the UI thread |
-| `lab_sort_bg` | interval | Background work starts | Result back on the UI thread |
+| `lab_sort_bg` | interval | Background sort starts, after the values are generated (generation is never timed) | Result back on the UI thread |
 | `lab_chart` | animation interval | First tick drawn | Socket closed after 30 s |
 
 "Animation interval" means `beginAnimationInterval` so XCTest reports hitch metrics for it.

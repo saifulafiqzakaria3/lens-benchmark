@@ -12,6 +12,7 @@ const readNative = () => ({ thermal: bench.thermalState(), mem: bench.memoryFoot
 export function BenchStatus() {
   const insets = useSafeAreaInsets();
   const last = useLens((s) => s.lastSeen);
+  const feedReady = useLens((s) => s.feedReady);
   // Native reads happen in the timer, not during render: the React Compiler memoizes render-time calls.
   const [native, setNative] = useState(readNative);
   useEffect(() => {
@@ -24,6 +25,13 @@ export function BenchStatus() {
       <Text testID="bench_status" accessible accessibilityLabel={text} style={styles.text} allowFontScaling={false}>
         {text}
       </Text>
+      {/* bench_feed_ready: appears in the frame after the first feed image is drawn. The harness's
+          feed_ready clock stops when it sees this element (same in all stacks). */}
+      {feedReady ? (
+        <Text testID="bench_feed_ready" accessible accessibilityLabel="feed_ready" style={styles.text} allowFontScaling={false}>
+          feed_ready
+        </Text>
+      ) : null}
     </View>
   );
 }

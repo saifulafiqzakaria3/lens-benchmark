@@ -48,6 +48,10 @@ class LaunchConfig {
 /// Highest feed card index that has been on screen (bench_status `last=`).
 final ValueNotifier<int> benchLastIndex = ValueNotifier<int>(-1);
 
+/// True once `feed_ready` has fired; shows the `bench_feed_ready` marker the
+/// harness waits for (appears in the frame after the first feed image is drawn).
+final ValueNotifier<bool> benchFeedReady = ValueNotifier<bool>(false);
+
 /// Swallows shim errors so a missing shim never breaks the UI.
 void signpost(Future<void> Function() call) {
   call().catchError((Object _) {});
@@ -139,7 +143,7 @@ class _BenchStatusState extends State<BenchStatus> {
       builder: (context, last, _) {
         final text =
             'mode=$mode;thermal=$_thermal;last=${last < 0 ? 0 : last};mem=$_mem';
-        return Semantics(
+        final status = Semantics(
           identifier: 'bench_status',
           label: text,
           container: true,
@@ -155,6 +159,38 @@ class _BenchStatusState extends State<BenchStatus> {
               textScaler: TextScaler.noScaling,
             ),
           ),
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            status,
+            ValueListenableBuilder<bool>(
+              valueListenable: benchFeedReady,
+              builder: (context, ready, _) => ready
+                  ? Semantics(
+                      identifier: 'bench_feed_ready',
+                      label: 'feed_ready',
+                      container: true,
+                      child: Container(
+                        color: const Color(0xB3000000),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          'feed_ready',
+                          style: LensText.caption.copyWith(
+                            color: Colors.white,
+                            fontSize: 10,
+                          ),
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         );
       },
     );
