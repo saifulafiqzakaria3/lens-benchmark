@@ -47,8 +47,7 @@ export default function LabScreen() {
   const onSortBG = () => {
     if (sorting) return;
     setSorting(true);
-    begin('lab_sort_bg');
-    sortInBackground((checksum, startedAt) => {
+    sortInBackground(() => begin('lab_sort_bg'), (checksum, startedAt) => {
       const ms = Date.now() - startedAt;
       end('lab_sort_bg');
       setSorting(false);

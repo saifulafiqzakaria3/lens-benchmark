@@ -86,6 +86,7 @@ void _markFeedImageDrawn() {
   _feedReadyEmitted = true;
   SchedulerBinding.instance.addPostFrameCallback((_) {
     signpost(() => BenchShim.event('feed_ready'));
+    benchFeedReady.value = true;
   });
 }
 

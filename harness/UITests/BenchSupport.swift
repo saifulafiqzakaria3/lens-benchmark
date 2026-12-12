@@ -37,6 +37,8 @@ enum LensID {
     static let labChartStart = "lab_chart_start"
     static let labChartResult = "lab_chart_result"
     static let benchStatus = "bench_status"
+    /// Appears (with `-bench 1`) in the frame after the first feed image is drawn.
+    static let benchFeedReady = "bench_feed_ready"
 }
 
 /// Signpost names and the shared subsystem/category from spec/app-release1.md.

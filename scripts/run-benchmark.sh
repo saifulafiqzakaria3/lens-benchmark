@@ -13,11 +13,14 @@
 #   --base-url URL          server base URL (default: LENS_BASE_URL or http://localhost:8080)
 #   --cooldown SECONDS      pause between stacks (PLAN.md: let the phone cool; default 0)
 #   --no-install            skip installing the apps (use what is on the device)
+#   --keep-others           on a phone, do not remove the other Lens apps before installing one
+#                           (by default only one Lens app is on the phone at a time: a free
+#                           developer team allows 3 apps per device and the test runner is one)
 #   --rotation 0|1|2        force the stack order instead of rotating automatically
 #
 # Steps: preflight (local.env, device available, server /health), build the harness once,
-# then per stack in rotated order: install the app, run `xcodebuild test-without-building
-# -only-testing:` with TEST_RUNNER_* variables (optionally under xctrace), tee the log to
+# then per stack in rotated order: on a phone remove the other Lens apps, install the app,
+# run `xcodebuild test-without-building -only-testing:` with TEST_RUNNER_* variables (optionally under xctrace), tee the log to
 # results/<date>/<device>/<stack>/<scenario>[-stall].log, and parse it to a .csv beside it.
 # A session CSV for all stacks is written to results/<date>/<device>/<scenario>[-stall].csv.
 #
@@ -29,7 +32,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCENARIOS="cold_launch feed_ready feed_scroll hero lab_filter lab_sort_ui lab_sort_bg lab_chart"
 
 usage() {
-  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 die() { echo "preflight: $*" >&2; exit 2; }
@@ -40,7 +43,7 @@ UDID="$1"; SCENARIO="$2"; shift 2
 if [ -f "$ROOT/local.env" ]; then set -a; . "$ROOT/local.env"; set +a; fi
 
 STALL=0; STACKS_ARG=""; TRACE=""; ITERATIONS="${LENS_ITERATIONS:-5}"
-BASE_URL="${LENS_BASE_URL:-}"; COOLDOWN=0; INSTALL=1; ROTATION=""
+BASE_URL="${LENS_BASE_URL:-}"; COOLDOWN=0; INSTALL=1; ROTATION=""; KEEP_OTHERS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --stall) STALL=1 ;;
@@ -50,6 +53,7 @@ while [ $# -gt 0 ]; do
     --base-url) BASE_URL="${2:-}"; shift ;;
     --cooldown) COOLDOWN="${2:-}"; shift ;;
     --no-install) INSTALL=0 ;;
+    --keep-others) KEEP_OTHERS=1 ;;
     --rotation) ROTATION="${2:-}"; shift ;;
     -h|--help) usage ;;
     *) echo "unknown option: $1" >&2; usage ;;
@@ -177,8 +181,23 @@ for stack in $ORDER; do
     if [ "$KIND" = sim ]; then
       xcrun simctl install "$UDID" "$app_path" || { echo "install failed" | tee "$log"; FAILED=1; continue; }
     else
-      xcrun devicectl device install app --device "$UDID" "$app_path" >/dev/null \
-        || { echo "install failed" | tee "$log"; FAILED=1; continue; }
+      # One Lens app on the phone at a time: a free developer team allows only 3 apps per device,
+      # and the XCUITest runner is one of them. Removing an app also deletes its data (disk cache).
+      if [ $KEEP_OTHERS -eq 0 ]; then
+        for other in swiftui rn flutter; do
+          [ "$other" = "$stack" ] && continue
+          if xcrun devicectl device uninstall app --device "$UDID" "$LENS_BUNDLE_PREFIX.$other" >/dev/null 2>&1; then
+            echo "   removed $LENS_BUNDLE_PREFIX.$other"
+          fi
+        done
+      fi
+      install_out="$(xcrun devicectl device install app --device "$UDID" "$app_path" 2>&1)" || {
+        echo "install failed" | tee "$log"
+        echo "$install_out" | grep -iE "maximum number of installed apps|not been explicitly trusted|error:" | head -3 | tee -a "$log"
+        echo "$install_out" | grep -qi "maximum number of installed apps" \
+          && echo "   hint: free developer team app limit; delete other free-profile apps from the phone" | tee -a "$log"
+        FAILED=1; continue
+      }
     fi
   fi
 
@@ -226,6 +245,11 @@ for stack in $ORDER; do
     echo "   trace: ${trace#$ROOT/}"
   fi
   [ $rc -eq 0 ] || { echo "   $stack: test failed (exit $rc)"; FAILED=1; }
+  if grep -q "Developer App Certificate is not trusted" "$log"; then
+    # iOS forgets the trust when the last app from a developer account is removed (for example
+    # the other Lens apps were removed before the test runner was ever installed).
+    echo "   hint: on the phone, Settings > General > VPN & Device Management > your Apple ID > Trust, then re-run"
+  fi
 
   python3 "$ROOT/scripts/parse_results.py" "$log" -o "${log%.log}.csv"
   LOGS="$LOGS $log"

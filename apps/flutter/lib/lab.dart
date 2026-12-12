@@ -135,21 +135,30 @@ class _LabScreenState extends State<LabScreen> {
     final picture = recorder.endRecording();
     final output = await picture.toImage(4000, 3000);
     picture.dispose();
+    // toImage resolves once the GPU work is queued, not finished. Reading the
+    // full-size pixels back waits for the GPU and leaves the output in memory,
+    // like CIContext.createCGImage (SwiftUI) and makeNonTextureImage (React Native).
+    await output.toByteData(format: ui.ImageByteFormat.rawRgba);
 
     if (!mounted) return;
     final old = _output;
     setState(() => _output = output);
     old?.dispose();
-    // Stop when the frame that shows the output has been drawn.
+    // Same end point as the other stacks: the first vsync after the frame that
+    // shows the output was committed (post-frame of that frame, then the next
+    // frame callback), so the raster thread has drawn it.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      sw.stop();
-      signpost(() => BenchShim.endInterval('lab_filter'));
-      if (mounted) {
-        setState(() {
-          _filtering = false;
-          _filterResult = 'Filter: ${sw.elapsedMilliseconds} ms';
-        });
-      }
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        sw.stop();
+        signpost(() => BenchShim.endInterval('lab_filter'));
+        if (mounted) {
+          setState(() {
+            _filtering = false;
+            _filterResult = 'Filter: ${sw.elapsedMilliseconds} ms';
+          });
+        }
+      });
+      SchedulerBinding.instance.scheduleFrame();
     });
   }
 

@@ -55,7 +55,10 @@ export const FeedCard = memo(function FeedCard({ photo, index, screenWidth, onOp
             cachePolicy="memory-disk"
             recyclingKey={String(photo.id)}
             accessibilityLabel={photo.alt}
-            onDisplay={() => eventOnce('feed_ready')}
+            onDisplay={() => {
+              eventOnce('feed_ready');
+              useLens.getState().setFeedReady();
+            }}
           />
         </View>
       </Pressable>
