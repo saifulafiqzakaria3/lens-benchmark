@@ -119,6 +119,9 @@ Every problem hit during the build, grouped by where it shows up. Start with the
 | `feed_scroll` signpost begins at launch | List adjusts its content offset on first layout | Open the interval only on a non-idle scroll phase / ignore the first scroll event | SwiftUI, RN |
 | `feed_ready` slow or flaky on Simulator | Machine overloaded (load average 770–920 during the parallel build) | Re-run when the Mac is idle; never trust Simulator numbers | Harness |
 | Black screen on first screenshot | App still launching | Wait 3–5 s after `simctl launch` | All |
+| Device build: `No Account for Team` / `Your team has no devices` | Team not signed in to Xcode, or a new free team has no registered phone | Sign in to Xcode → Settings → Accounts; register the phone once with a build aimed at its UDID plus `-allowProvisioningDeviceRegistration` | All |
+| Install: `maximum number of installed apps using a free developer profile` | Free team: 3 apps per phone, and the XCUITest runner is one | run-benchmark.sh keeps one Lens app on the phone at a time (`--keep-others` turns that off) | All |
+| Harness: `Developer App Certificate is not trusted` | iOS drops the trust when the last app from a developer account is removed | Settings → General → VPN & Device Management → Trust; the test runner stays installed afterwards, so it is once only | All |
 
 ## Limitations
 
@@ -126,9 +129,9 @@ The apps are built, but several scenarios do not yet measure the same thing in a
 
 | Limitation | Effect on results | Status |
 | --- | --- | --- |
-| Filter timer stops at different points: SwiftUI at the first display frame after the full output exists; Flutter at UI-frame end, before GPU work finishes (18 ms vs SwiftUI 277 ms on the Simulator); React Native after a GPU-to-CPU readback | `lab_filter` not comparable | **Blocks** |
-| `feed_ready` uses wall-clock time to card 0's image; React Native does not expose that image to XCUITest | `feed_ready` not comparable for React Native | **Blocks** |
-| `lab_sort_bg` signpost starts at different points: React Native includes number generation on the worker; SwiftUI and Flutter start after generation | Background-sort signpost not comparable (the on-screen ms is) | **Blocks** |
+| Filter timer stops at different points: SwiftUI at the first display frame after the full output exists; Flutter at UI-frame end, before GPU work finishes (18 ms vs SwiftUI 277 ms on the Simulator); React Native after a GPU-to-CPU readback | `lab_filter` not comparable | Fixed in code 12 Dec 2026: Flutter now reads the output back (`toByteData`) and all three end at the first vsync after the output frame. Check on the phone |
+| `feed_ready` uses wall-clock time to card 0's image; React Native does not expose that image to XCUITest | `feed_ready` not comparable for React Native | Fixed 12 Dec 2026: all three apps show `bench_feed_ready` in the frame after `feed_ready`; the harness stops on it. Simulator: SwiftUI and RN pass with signal `marker` |
+| `lab_sort_bg` signpost starts at different points: React Native includes number generation on the worker; SwiftUI and Flutter start after generation | Background-sort signpost not comparable (the on-screen ms is) | Fixed 12 Dec 2026: RN generates first, then opens the signpost on the JS thread before hopping to the worker (one extra hop vs SwiftUI). Simulator: signpost 1.20 s vs on-screen 1.27 s, checksum matches |
 | Hero differs by stack: SwiftUI zoom transition (end measured in `viewDidAppear`, about 0.85–1.0 s, may include callback latency); Flutter hero plus fade page; React Native overlay animation, not a true shared element | Hero numbers compare different animations | Limits the claim |
 | Hitch metric never appeared on the Simulator; scroll script reached card 15, not 300 | `feed_scroll` unproven until the stall test passes on the phone | **Blocks** |
 | XCUITest looks the app up and waits for idle on every tap or swipe inside measured windows | Adds the same overhead to every stack; small absolute bias | Limits the claim |
